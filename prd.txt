@@ -1,0 +1,455 @@
+
+📄 Product Requirements Document (PRD)
+
+Event Ticketing & Verification System
+
+
+---
+
+1. Product Overview
+
+A lightweight event ticketing system for ~350 attendees that supports manual ticket issuance, QR-based verification, and strict role-based access control.
+
+The system is designed for:
+
+No payment gateway dependency
+
+Manual control over attendee verification
+
+Secure QR entry scanning
+
+Full audit logging for accountability
+
+
+
+---
+
+2. Objectives
+
+Generate tickets manually per verified visitor
+
+Require admin-confirmed attendee names before ticket creation
+
+Issue QR-based tickets for entry validation
+
+Track all admin actions via immutable logs
+
+Prevent duplicate entry and fraud
+
+Operate fully independent of external payment systems
+
+
+
+---
+
+3. User Roles
+
+3.1 Master Admin
+
+Full system control:
+
+Manage users
+
+View/export all logs
+
+Revoke tickets
+
+Monitor system activity
+
+Disable staff accounts
+
+
+
+---
+
+3.2 Staff Admin
+
+Operational role:
+
+Create tickets (with visitor name input required)
+
+Generate QR codes
+
+Export/download ticket images
+
+Scan tickets at entry
+
+View personal logs
+
+
+Restrictions:
+
+Cannot delete logs
+
+Cannot modify system-wide data
+
+Cannot manage admin roles
+
+
+
+---
+
+3.3 Scanner Only
+
+Entry role:
+
+Scan QR codes
+
+View validation result only:
+
+Valid
+
+Invalid
+
+Already used
+
+
+
+No dashboard access.
+
+
+---
+
+4. Core Functional Requirements
+
+
+---
+
+4.1 Ticket Creation (UPDATED FLOW 🔥)
+
+Admins must manually input visitor details before ticket generation.
+
+Required Fields:
+
+Visitor Full Name (mandatory)
+
+Optional notes (e.g., VIP, guest type)
+
+
+Process:
+
+1. Admin enters visitor name manually
+
+
+2. System generates unique ticket ID
+
+
+3. System creates QR code linked to ticket ID
+
+
+4. Ticket is exported as:
+
+Image (PNG)
+
+or PDF
+
+
+
+5. Admin downloads ticket manually
+
+
+6. Ticket is sent via:
+
+WhatsApp
+
+Email
+
+
+
+
+👉 No ticket can exist without a manually confirmed name.
+
+
+---
+
+4.2 Ticket Delivery
+
+Manual sending only
+
+No automated payment or checkout system
+
+Admin controls distribution fully
+
+
+
+---
+
+4.3 QR Verification System
+
+QR contains unique ticket identifier
+
+On scan:
+
+Validate ticket status in backend
+
+Return result instantly:
+
+VALID ✅
+
+INVALID ❌
+
+ALREADY USED ⚠️
+
+
+
+
+
+---
+
+4.4 Check-in System
+
+First successful scan marks ticket as:
+
+checked_in
+
+
+Prevents reuse or duplicate entry
+
+
+
+---
+
+4.5 Activity Logging (Audit System)
+
+Every action is recorded:
+
+Tracked actions:
+
+Ticket creation (with visitor name)
+
+QR generation
+
+Ticket download
+
+Ticket scan attempts
+
+Failed scans
+
+Admin login activity
+
+
+Log structure:
+
+user_id
+
+action_type
+
+ticket_id
+
+visitor_name
+
+timestamp
+
+IP address
+
+device info
+
+
+Logs are immutable for all non-master roles.
+
+
+---
+
+4.6 Admin Dashboard
+
+Master Admin dashboard includes:
+
+Total tickets created
+
+Tickets checked in
+
+Pending tickets
+
+Staff activity monitoring
+
+Log export (CSV/PDF)
+
+
+
+---
+
+4.7 Security Features
+
+Role-based access control (RBAC)
+
+Mandatory visitor name input before ticket creation
+
+Immutable logs
+
+Device/IP tracking
+
+Scan abuse detection (rate limiting)
+
+Backend-only ticket validation
+
+
+
+---
+
+5. Non-Functional Requirements
+
+5.1 Performance
+
+Must handle 350+ tickets smoothly
+
+QR scan response < 1 second
+
+
+5.2 Security
+
+Backend is single source of truth
+
+No frontend trust assumptions
+
+Protected admin routes
+
+Secure authentication sessions
+
+
+5.3 Reliability
+
+Must work in low-network conditions
+
+Mobile-friendly scanning system
+
+
+5.4 Usability
+
+Fast ticket creation flow
+
+Minimal UI for staff
+
+One-tap scan experience
+
+
+
+---
+
+6. Technical Stack
+
+Frontend
+
+Next.js
+
+Tailwind CSS
+
+QR tools:
+
+html5-qrcode (scanner)
+
+qrcode (generator)
+
+
+
+
+---
+
+Backend
+
+Supabase (recommended)
+
+PostgreSQL
+
+Auth system
+
+Row Level Security
+
+API layer
+
+
+
+
+---
+
+Database
+
+PostgreSQL
+
+
+Tables:
+
+users
+
+tickets
+
+activity_logs
+
+events
+
+
+
+---
+
+Hosting
+
+Frontend: Vercel
+
+Backend: Supabase
+
+
+
+---
+
+7. Data Model (Key Update)
+
+tickets
+
+id
+
+ticket_code
+
+visitor_name (REQUIRED)
+
+status (unused / checked_in / invalid)
+
+created_by
+
+created_at
+
+
+
+---
+
+8. System Flow
+
+1. Staff/Admin enters visitor name
+
+
+2. System generates ticket + QR
+
+
+3. Admin downloads ticket image/PDF
+
+
+4. Ticket sent manually (WhatsApp/email)
+
+
+5. At event:
+
+QR scanned
+
+backend validates ticket
+
+marks as checked-in
+
+
+
+6. Action logged in system
+
+
+
+
+---
+
+9. Security Philosophy
+
+No anonymous ticket creation
+
+Every ticket tied to a real visitor name
+
+Backend validates everything
+
+Logs cannot be tampered with
+
+System assumes admins can be monitored, not trusted blindly
+
